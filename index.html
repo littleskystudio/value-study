@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,.h:focus-visible{outline:2px solid var(
 .h{position:absolute;top:-6px;bottom:-6px;width:28px;margin-left:-14px;cursor:ew-resize;display:grid;place-items:center;touch-action:none}
 .h::before{content:"";width:3px;height:100%;background:var(--acc);border-radius:2px}
 .h::after{content:"";position:absolute;bottom:-8px;width:14px;height:14px;background:var(--acc);border-radius:50%;border:2px solid var(--panel)}
-.sw{display:flex;gap:6px;margin-top:20px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.sw button{min-width:44px}
 .sw button{flex:1;min-height:52px;border-radius:6px;border:1px solid var(--line);cursor:pointer;font:600 13px/1.2 "Inter Tight",sans-serif;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .sw button small{font-weight:500;font-size:11px;opacity:.8}
 .sw button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
@@ -148,9 +148,11 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div class="lbl">顯示</div>
       <div class="seg" id="viewSeg"><button data-v="val">明度色階</button><button data-v="color">色彩大形</button><button data-v="gray">灰階</button><button data-v="orig">原圖</button></div>
       <div class="colOpts" id="colOpts">
-        <div class="lbl">顏色塊數量 <span class="small" style="margin:0">依色相、彩度分區，不管明暗</span></div>
-        <div class="seg" id="ckSeg"></div>
-        <p class="small">先用 2–3 塊抓出人物和背景的大外形，再切回明度色階看明暗。</p>
+        <div class="lbl">分區方式</div>
+        <div class="seg" id="cmSeg"><button data-m="hue">只看顏色（大外形）</button><button data-m="full">顏色＋明暗（色塊）</button></div>
+        <div class="lbl" style="margin:12px 0 0">色塊數量 <b id="ckOut">3</b></div>
+        <input type="range" id="ck" min="2" max="12" step="1" value="3" aria-label="色塊數量">
+        <p class="small" id="cmNote"></p>
       </div>
     </div>
     <div>
@@ -193,7 +195,7 @@ const PALS=[
   {k:'verd',name:'綠土',ink:[50,58,42],paper:[234,232,214]},
   {k:'sepia',name:'深褐',ink:[44,30,24],paper:[246,236,222]},
   {k:'custom',name:'自訂'}];
-let S={n:3,t:[85,170],auto:true,blur:5,det:8,ang:5,bsize:40,ck:3,esrc:'val',view:'val',grid:0,pal:'neutral',edge:'off',flip:false,c1:'#1c2a3a',c2:'#f2ead8',iso:-1};
+let S={n:3,t:[85,170],auto:true,blur:5,det:8,ang:5,bsize:40,ck:3,cmode:'hue',esrc:'val',view:'val',grid:0,pal:'neutral',edge:'off',flip:false,c1:'#1c2a3a',c2:'#f2ead8',iso:-1};
 try{const s=JSON.parse(localStorage.getItem('vs5')||'null');if(s)Object.assign(S,s,{iso:-1})}catch(e){}
 let tool='pick',W=0,H=0,img=null,src=null,lum=null,LA=null,LB=null,cLv=null,cKey='',cPaths=null,cPKey='',cMeans=[],cOrder=[],hist=null,histR=-1,counts=[],pickPt=null,holding=false;
 let mask=null,maskVer=0,maskCount=0;
@@ -286,35 +288,38 @@ function cleanup(lv,n,f){
   for(let it=0;it<3&&despeckle(lv,minA);it++);
   return lv;
 }
-// colour shapes: k-means in Lab (lightness down-weighted), then the same cleanup, ignoring value
+// colour shapes: k-means in Lab, then the same cleanup. 'hue' mode down-weights lightness and simplifies harder (big silhouette);
+// 'full' weighs lightness fully, uses the normal simplification and honours the detail brush (flat colour blocks for painting).
+const cFull=()=>S.cmode==='full',cF=()=>cFull()?S.blur:Math.min(12,S.blur+2),cKeyNow=()=>[S.ck,S.cmode,S.blur,cFull()?S.det:'',cFull()?maskVer:''].join('|');
+function labFeat(f){const r=preR(f),L0=Float32Array.from(lum,v=>v/2.55);return r>0?[blur2(L0,r,2),blur2(LA,r,2),blur2(LB,r,2)]:[L0,LA,LB]}
 function colorLevels(){
-  const f=Math.min(12,S.blur+2),key=S.ck+'|'+f;if(cLv&&cKey===key)return cLv;
-  const N=W*H,r=preR(f),wl=.5;
-  const Lb=r>0?blur2(Float32Array.from(lum,v=>v/2.55),r,2):Float32Array.from(lum,v=>v/2.55),Ab=r>0?blur2(LA,r,2):LA,Bb=r>0?blur2(LB,r,2):LB;
+  const key=cKeyNow();if(cLv&&cKey===key)return cLv;
+  const N=W*H,f=cF(),wl=cFull()?1:.5,[Lb,Ab,Bb]=labFeat(f);
   const step=Math.max(1,Math.floor(Math.sqrt(N/30000))),sm=[];
   for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)sm.push(y*W+x);
-  const K=S.ck,C=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const d2=(i,c)=>{const a=Lb[i]*wl-c[0],b=Ab[i]-c[1],e=Bb[i]-c[2];return a*a+b*b+e*e};
+  const K=S.ck;let C=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const d2=(F,i,c)=>{const a=F[0][i]*wl-c[0],b=F[1][i]-c[1],e=F[2][i]-c[2];return a*a+b*b+e*e},FB=[Lb,Ab,Bb];
   {const i=sm[Math.floor(rnd()*sm.length)];C.push([Lb[i]*wl,Ab[i],Bb[i]])}
   const D=new Float32Array(sm.length).fill(Infinity);
-  while(C.length<K){let tot=0;for(let q=0;q<sm.length;q++){D[q]=Math.min(D[q],d2(sm[q],C[C.length-1]));tot+=D[q]}
+  while(C.length<K){let tot=0;for(let q=0;q<sm.length;q++){D[q]=Math.min(D[q],d2(FB,sm[q],C[C.length-1]));tot+=D[q]}
     let t=rnd()*tot,q=0;for(;q<sm.length-1;q++){t-=D[q];if(t<=0)break}const i=sm[q];C.push([Lb[i]*wl,Ab[i],Bb[i]])}
-  for(let it=0;it<12;it++){const acc=C.map(()=>[0,0,0,0]);
-    for(const i of sm){let bk=0,bd=Infinity;for(let k=0;k<K;k++){const d=d2(i,C[k]);if(d<bd){bd=d;bk=k}}const a=acc[bk];a[0]+=Lb[i]*wl;a[1]+=Ab[i];a[2]+=Bb[i];a[3]++}
+  for(let it=0;it<14;it++){const acc=C.map(()=>[0,0,0,0]);
+    for(const i of sm){let bk=0,bd=Infinity;for(let k=0;k<K;k++){const d=d2(FB,i,C[k]);if(d<bd){bd=d;bk=k}}const a=acc[bk];a[0]+=Lb[i]*wl;a[1]+=Ab[i];a[2]+=Bb[i];a[3]++}
     acc.forEach((a,k)=>{if(a[3])C[k]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]})}
-  let lv=new Uint8Array(N);for(let i=0;i<N;i++){let bk=0,bd=Infinity;for(let k=0;k<K;k++){const d=d2(i,C[k]);if(d<bd){bd=d;bk=k}}lv[i]=bk}
-  lv=cleanup(lv,K,f);
+  C.sort((a,b)=>a[0]-b[0]); // dark to light, so swatches read like a value scale
+  const assign=F=>{const lv=new Uint8Array(N);for(let i=0;i<N;i++){let bk=0,bd=Infinity;for(let k=0;k<K;k++){const d=d2(F,i,C[k]);if(d<bd){bd=d;bk=k}}lv[i]=bk}return lv};
+  let lv=cleanup(assign(FB),K,f);
+  if(cFull()&&maskCount>0){const ff=fineF(),fine=cleanup(assign(labFeat(ff)),K,ff);for(let i=0;i<N;i++)if(mask[i])lv[i]=fine[i];despeckle(lv,6)}
   const sum=C.map(()=>[0,0,0,0]);for(let i=0,j=0;i<N;i++,j+=4){const a=sum[lv[i]];a[0]+=src[j];a[1]+=src[j+1];a[2]+=src[j+2];a[3]++}
-  cMeans=sum.map(a=>a[3]?[a[0]/a[3],a[1]/a[3],a[2]/a[3]].map(Math.round):[128,128,128]);
+  cMeans=sum.map((a,k)=>a[3]?[a[0]/a[3],a[1]/a[3],a[2]/a[3]].map(Math.round):[128,128,128]);
   cOrder=sum.map((a,k)=>[a[3],k]).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);
   cLv=lv;cKey=key;cPKey='';return lv;
 }
 function colorPaths(){
   if(!window.d3||!d3.contours)return null;const lv=colorLevels(),key=cKey+'|'+S.ang;if(cPaths&&cPKey===key)return cPaths;
-  const sc=SC(),eps=Math.max(.6,S.ang*1.1*sc),N=W*H,ind=new Uint8Array(N),gen=d3.contours().size([W,H]).smooth(true).thresholds([.5]);
-  cPaths=[];for(let k=0;k<S.ck;k++){for(let i=0;i<N;i++)ind[i]=lv[i]===k?1:0;const mp=gen(ind)[0],p=new Path2D();
-    for(const poly of mp.coordinates)for(const ring of poly){const r=dp(ring,eps,eps);if(r.length<4)continue;p.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)p.lineTo(r[i][0],r[i][1]);p.closePath()}
-    cPaths[k]=p}
+  const sc=SC(),eps=Math.max(.6,S.ang*1.1*sc),epsF=cFull()?Math.max(.5,S.ang*.22*sc):eps,N=W*H,ind=new Uint8Array(N),gen=d3.contours().size([W,H]).smooth(true).thresholds([.5]);
+  cPaths=[];for(let k=0;k<S.ck;k++){let any=0;for(let i=0;i<N;i++){const v=lv[i]===k?1:0;ind[i]=v;any|=v}const p=new Path2D();cPaths[k]=p;if(!any)continue;const mp=gen(ind)[0];
+    for(const poly of mp.coordinates)for(const ring of poly){const r=dp(ring,eps,epsF);if(r.length<4)continue;p.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)p.lineTo(r[i][0],r[i][1]);p.closePath()}}
   cPKey=key;return cPaths;
 }
 function despeckle(lv,minA){
@@ -326,7 +331,7 @@ function despeckle(lv,minA){
       if(p>=W&&lab[p-W]<0&&lv[p-W]===k){lab[p-W]=nl;order[top++]=p-W}
       if(p<N-W&&lab[p+W]<0&&lv[p+W]===k){lab[p+W]=nl;order[top++]=p+W}}
     nl++;starts.push(top)}
-  let changed=false;const cnt=new Uint32Array(8);
+  let changed=false;const cnt=new Uint32Array(16);
   for(let r=0;r<nl;r++){const a=starts[r],b=starts[r+1];if(b-a>=minA)continue;cnt.fill(0);const k=lv[order[a]];
     for(let q=a;q<b;q++){const p=order[q],x=p%W;
       if(x>0&&lv[p-1]!==k)cnt[lv[p-1]]++;if(x<W-1&&lv[p+1]!==k)cnt[lv[p+1]]++;
@@ -413,7 +418,7 @@ function render(vector,withGrid){
 let raf=0,vt=0;
 function draw(){if(!src)return;cancelAnimationFrame(raf);clearTimeout(vt);
   raf=requestAnimationFrame(()=>{
-    const needC=S.view==='color'||(S.edge!=='off'&&S.esrc==='color'),fast=paths&&pathKey===(lvlKey+'|'+S.ang)&&(!needC||(cPaths&&cPKey===cKey+'|'+S.ang&&cKey===S.ck+'|'+Math.min(12,S.blur+2)));
+    const needC=S.view==='color'||(S.edge!=='off'&&S.esrc==='color'),fast=paths&&pathKey===(lvlKey+'|'+S.ang)&&(!needC||(cPaths&&cPKey===cKey+'|'+S.ang&&cKey===cKeyNow()));
     render(!!fast||!dragging,true);ui();if(pickPt)pick(pickPt.x,pickPt.y);
     if(!fast&&dragging)vt=setTimeout(()=>render(true,true),160);
   })}
@@ -444,7 +449,9 @@ function ui(){
   for(const b of $('gridSeg').children)b.setAttribute('aria-pressed',+b.dataset.g===S.grid);
   for(const b of $('pals').children)b.setAttribute('aria-pressed',b.dataset.k===S.pal);
   for(const b of $('toolSeg').children)b.setAttribute('aria-pressed',b.dataset.t===tool);
-  for(const b of $('ckSeg').children)b.setAttribute('aria-pressed',+b.dataset.k===S.ck);
+  for(const b of $('cmSeg').children)b.setAttribute('aria-pressed',b.dataset.m===S.cmode);
+  $('ck').value=S.ck;$('ckOut').textContent=S.ck;
+  $('cmNote').textContent=cFull()?'依原圖顏色和明暗分成平塗色塊，色票由暗到亮排列。細節筆刷塗過的地方會保留細節。':'不太管明暗、簡化得較重，先用 2–3 塊抓出人物和背景的大外形。';
   for(const b of $('esrcSeg').children)b.setAttribute('aria-pressed',b.dataset.s===S.esrc);
   $('colOpts').classList.toggle('on',S.view==='color');
   $('flip').setAttribute('aria-pressed',S.flip);$('auto').setAttribute('aria-pressed',S.auto);
@@ -505,8 +512,8 @@ $('clearMask').onclick=()=>{octx.clearRect(0,0,W,H);commitMask()};
 $('nSeg').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}">${n}</button>`).join('');
 $('nSeg').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;S.n=n;S.iso=-1;if(S.auto&&hist)autoT();else equal();persist();draw()};
 $('viewSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if((v==='color')!==(S.view==='color'))S.iso=-1;S.view=v;persist();draw()};
-$('ckSeg').innerHTML=[2,3,4,5,6].map(n=>`<button data-k="${n}">${n}</button>`).join('');
-$('ckSeg').onclick=e=>{const k=+e.target.dataset.k;if(!k)return;S.ck=k;S.iso=-1;persist();draw()};
+$('ck').oninput=e=>{S.ck=+e.target.value;$('ckOut').textContent=S.ck;S.iso=-1;sliding();persist();draw()};
+$('cmSeg').onclick=e=>{const m=e.target.dataset.m;if(!m)return;S.cmode=m;if(m==='full'&&S.ck<6)S.ck=8;if(m==='hue'&&S.ck>6)S.ck=3;S.iso=-1;persist();draw()};
 $('esrcSeg').onclick=e=>{const v=e.target.dataset.s;if(!v)return;S.esrc=v;if(S.edge==='off')S.edge='over';persist();draw()};
 $('edgeSeg').onclick=e=>{const v=e.target.dataset.e;if(!v)return;S.edge=v;persist();draw()};
 $('gridSeg').onclick=e=>{const g=e.target.dataset.g;if(g==null)return;S.grid=+g;persist();draw()};

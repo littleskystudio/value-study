@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,.h:focus-visible{outline:2px solid var(
 .verdict b{color:var(--acc)}
 .small{font-size:13px;color:var(--mute);margin:8px 0 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "Noto Sans TC",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn{text-decoration:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "Noto Sans TC",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink);flex:1}
 .btn.acc{background:var(--acc);border-color:var(--acc);color:#1b1b1b;flex:1}
 .btn.f1{flex:1}
@@ -73,11 +73,21 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .custom.on{display:flex}
 .custom label{display:flex;align-items:center;gap:6px}
 .custom input{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:transparent}
+.cvOpts{display:none}.cvOpts.on{display:block}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:500 16px "Inter Tight","Noto Sans TC",sans-serif;padding:0 10px}
+.num{display:flex;align-items:center;gap:6px;font-size:14px;flex:1}
+.num input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:500 16px "Inter Tight",sans-serif;padding:0 10px}
+.gridrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.stepper{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 2px;font-size:13px}
+.stepper span{padding-left:6px;color:var(--mute)}.stepper b{font:600 16px "Inter Tight",sans-serif;min-width:1.4em;text-align:center}
+.stepper button{width:32px;height:40px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer;border-radius:8px}
+.stepper button:disabled{opacity:.3}
+.sheet .row{justify-content:center}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;padding:20px;z-index:9}
 .sheet.on{display:grid}
 .sheet div{background:var(--panel);border-radius:14px;padding:16px;max-width:520px;width:100%;text-align:center}
-.sheet img{max-width:100%;max-height:60vh;display:block;margin:0 auto 12px}
+.sheet img{max-width:100%;max-height:56vh;display:block;margin:0 auto 12px;-webkit-touch-callout:default}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);align-content:start}aside{border-left:0;border-top:1px solid var(--line)}.stage{height:auto;padding:10px 10px 8px;box-shadow:0 6px 16px rgba(0,0,0,.18)}.stage canvas{max-height:46vh;max-height:46dvh}.hint{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){.sw button,.seg button{transition:background .15s}}
 </style>
@@ -87,6 +97,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <script>// https://d3js.org/d3-contour/ v4.0.2 Copyright 2012-2023 Mike Bostock
 !function(r,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports,require("d3-array")):"function"==typeof define&&define.amd?define(["exports","d3-array"],n):n((r="undefined"!=typeof globalThis?globalThis:r||self).d3=r.d3||{},r.d3)}(this,(function(r,n){"use strict";var t=Array.prototype.slice;function e(r,n){return r-n}var o=r=>()=>r;function i(r,n){for(var t,e=-1,o=n.length;++e<o;)if(t=u(r,n[e]))return t;return 0}function u(r,n){for(var t=n[0],e=n[1],o=-1,i=0,u=r.length,f=u-1;i<u;f=i++){var c=r[i],h=c[0],s=c[1],l=r[f],d=l[0],g=l[1];if(a(c,l,n))return 0;s>e!=g>e&&t<(d-h)*(e-s)/(g-s)+h&&(o=-o)}return o}function a(r,n,t){var e,o,i,u;return function(r,n,t){return(n[0]-r[0])*(t[1]-r[1])==(t[0]-r[0])*(n[1]-r[1])}(r,n,t)&&(o=r[e=+(r[0]===n[0])],i=t[e],u=n[e],o<=i&&i<=u||u<=i&&i<=o)}function f(){}var c=[[],[[[1,1.5],[.5,1]]],[[[1.5,1],[1,1.5]]],[[[1.5,1],[.5,1]]],[[[1,.5],[1.5,1]]],[[[1,1.5],[.5,1]],[[1,.5],[1.5,1]]],[[[1,.5],[1,1.5]]],[[[1,.5],[.5,1]]],[[[.5,1],[1,.5]]],[[[1,1.5],[1,.5]]],[[[.5,1],[1,.5]],[[1.5,1],[1,1.5]]],[[[1.5,1],[1,.5]]],[[[.5,1],[1.5,1]]],[[[1,1.5],[1.5,1]]],[[[.5,1],[1,1.5]]],[]];function h(){var r=1,u=1,a=n.thresholdSturges,h=w;function v(r){var t=a(r);if(Array.isArray(t))t=t.slice().sort(e);else{const e=n.extent(r,s);for(t=n.ticks(...n.nice(e[0],e[1],t),t);t[t.length-1]>=e[1];)t.pop();for(;t[1]<e[0];)t.shift()}return t.map((n=>p(r,n)))}function p(n,t){const e=null==t?NaN:+t;if(isNaN(e))throw new Error(`invalid value: ${t}`);var o=[],a=[];return function(n,t,e){var o,i,a,f,h,s,d=new Array,g=new Array;o=i=-1,f=l(n[0],t),c[f<<1].forEach(v);for(;++o<r-1;)a=f,f=l(n[o+1],t),c[a|f<<1].forEach(v);c[f<<0].forEach(v);for(;++i<u-1;){for(o=-1,f=l(n[i*r+r],t),h=l(n[i*r],t),c[f<<1|h<<2].forEach(v);++o<r-1;)a=f,f=l(n[i*r+r+o+1],t),s=h,h=l(n[i*r+o+1],t),c[a|f<<1|h<<2|s<<3].forEach(v);c[f|h<<3].forEach(v)}o=-1,h=n[i*r]>=t,c[h<<2].forEach(v);for(;++o<r-1;)s=h,h=l(n[i*r+o+1],t),c[h<<2|s<<3].forEach(v);function v(r){var n,t,u=[r[0][0]+o,r[0][1]+i],a=[r[1][0]+o,r[1][1]+i],f=y(u),c=y(a);(n=g[f])?(t=d[c])?(delete g[n.end],delete d[t.start],n===t?(n.ring.push(a),e(n.ring)):d[n.start]=g[t.end]={start:n.start,end:t.end,ring:n.ring.concat(t.ring)}):(delete g[n.end],n.ring.push(a),g[n.end=c]=n):(n=d[c])?(t=g[f])?(delete d[n.start],delete g[t.end],n===t?(n.ring.push(a),e(n.ring)):d[t.start]=g[n.end]={start:t.start,end:n.end,ring:t.ring.concat(n.ring)}):(delete d[n.start],n.ring.unshift(u),d[n.start=f]=n):d[f]=g[c]={start:f,end:c,ring:[u,a]}}c[h<<3].forEach(v)}(n,e,(function(r){h(r,n,e),function(r){for(var n=0,t=r.length,e=r[t-1][1]*r[0][0]-r[t-1][0]*r[0][1];++n<t;)e+=r[n-1][1]*r[n][0]-r[n-1][0]*r[n][1];return e}(r)>0?o.push([r]):a.push(r)})),a.forEach((function(r){for(var n,t=0,e=o.length;t<e;++t)if(-1!==i((n=o[t])[0],r))return void n.push(r)})),{type:"MultiPolygon",value:t,coordinates:o}}function y(n){return 2*n[0]+n[1]*(r+1)*4}function w(n,t,e){n.forEach((function(n){var o=n[0],i=n[1],a=0|o,f=0|i,c=d(t[f*r+a]);o>0&&o<r&&a===o&&(n[0]=g(o,d(t[f*r+a-1]),c,e)),i>0&&i<u&&f===i&&(n[1]=g(i,d(t[(f-1)*r+a]),c,e))}))}return v.contour=p,v.size=function(n){if(!arguments.length)return[r,u];var t=Math.floor(n[0]),e=Math.floor(n[1]);if(!(t>=0&&e>=0))throw new Error("invalid size");return r=t,u=e,v},v.thresholds=function(r){return arguments.length?(a="function"==typeof r?r:Array.isArray(r)?o(t.call(r)):o(r),v):a},v.smooth=function(r){return arguments.length?(h=r?w:f,v):h===w},v}function s(r){return isFinite(r)?r:NaN}function l(r,n){return null!=r&&+r>=n}function d(r){return null==r||isNaN(r=+r)?-1/0:r}function g(r,n,t,e){const o=e-n,i=t-n,u=isFinite(o)||isFinite(i)?o/i:Math.sign(o)/Math.sign(i);return isNaN(u)?r:r+u-.5}function v(r){return r[0]}function p(r){return r[1]}function y(){return 1}r.contourDensity=function(){var r=v,e=p,i=y,u=960,a=500,f=20,c=2,s=3*f,l=u+2*s>>c,d=a+2*s>>c,g=o(20);function w(t){var o=new Float32Array(l*d),u=Math.pow(2,-c),a=-1;for(const n of t){var h=(r(n,++a,t)+s)*u,g=(e(n,a,t)+s)*u,v=+i(n,a,t);if(v&&h>=0&&h<l&&g>=0&&g<d){var p=Math.floor(h),y=Math.floor(g),w=h-p-.5,E=g-y-.5;o[p+y*l]+=(1-w)*(1-E)*v,o[p+1+y*l]+=w*(1-E)*v,o[p+1+(y+1)*l]+=w*E*v,o[p+(y+1)*l]+=(1-w)*E*v}}return n.blur2({data:o,width:l,height:d},f*u),o}function E(r){var t=w(r),e=g(t),o=Math.pow(2,2*c);return Array.isArray(e)||(e=n.ticks(Number.MIN_VALUE,n.max(t)/o,e)),h().size([l,d]).thresholds(e.map((r=>r*o)))(t).map(((r,n)=>(r.value=+e[n],M(r))))}function M(r){return r.coordinates.forEach(A),r}function A(r){r.forEach(N)}function N(r){r.forEach(m)}function m(r){r[0]=r[0]*Math.pow(2,c)-s,r[1]=r[1]*Math.pow(2,c)-s}function b(){return l=u+2*(s=3*f)>>c,d=a+2*s>>c,E}return E.contours=function(r){var t=w(r),e=h().size([l,d]),o=Math.pow(2,2*c),i=r=>{r=+r;var n=M(e.contour(t,r*o));return n.value=r,n};return Object.defineProperty(i,"max",{get:()=>n.max(t)/o}),i},E.x=function(n){return arguments.length?(r="function"==typeof n?n:o(+n),E):r},E.y=function(r){return arguments.length?(e="function"==typeof r?r:o(+r),E):e},E.weight=function(r){return arguments.length?(i="function"==typeof r?r:o(+r),E):i},E.size=function(r){if(!arguments.length)return[u,a];var n=+r[0],t=+r[1];if(!(n>=0&&t>=0))throw new Error("invalid size");return u=n,a=t,b()},E.cellSize=function(r){if(!arguments.length)return 1<<c;if(!((r=+r)>=1))throw new Error("invalid cell size");return c=Math.floor(Math.log(r)/Math.LN2),b()},E.thresholds=function(r){return arguments.length?(g="function"==typeof r?r:Array.isArray(r)?o(t.call(r)):o(r),E):g},E.bandwidth=function(r){if(!arguments.length)return Math.sqrt(f*(f+1));if(!((r=+r)>=0))throw new Error("invalid bandwidth");return f=(Math.sqrt(4*r*r+1)-1)/2,b()},E},r.contours=h}));
 </script>
+<script data-goatcounter="https://littleskystudio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="app">
@@ -109,7 +120,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     </div>
     <div class="box">
       <div class="lbl">在畫面上 <span class="small" style="margin:0" id="maskNote">尚未標重點區</span></div>
-      <div class="seg" id="toolSeg"><button data-t="pick">取色</button><button data-t="brush">細節筆刷</button><button data-t="erase">擦掉</button></div>
+      <div class="seg" id="toolSeg"><button data-t="pick">取色</button><button data-t="brush">細節筆刷</button><button data-t="erase">擦掉</button><button data-t="move" id="moveBtn" hidden>移動框</button></div>
       <div class="brushOpts" id="brushOpts">
         <div class="lbl" style="margin:8px 0 0">筆刷大小 <b id="bsOut">40</b></div>
         <input type="range" id="bsize" min="10" max="120" step="2" value="40" aria-label="筆刷大小">
@@ -159,15 +170,29 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div class="seg" id="edgeSeg"><button data-e="off">隱藏</button><button data-e="over">疊在圖上</button><button data-e="line">只有線稿</button></div>
       <div class="seg" id="esrcSeg" style="margin-top:8px"><button data-s="val">依明度分界</button><button data-s="color">依顏色大形</button></div>
     </div>
-    <div class="two">
-      <div>
-        <div class="lbl">構圖格線</div>
-        <div class="seg" id="gridSeg"><button data-g="0">無</button><button data-g="3">3×3</button><button data-g="4">4×4</button></div>
+    <div class="box">
+      <div class="lbl">畫布尺寸 <span class="small" style="margin:0" id="cvNote"></span></div>
+      <div class="seg" id="cvSeg"><button data-c="none">原圖</button><button data-c="gou">號數</button><button data-c="paper">紙張</button><button data-c="custom">自訂</button></div>
+      <div class="cvOpts" id="gouOpts"><div class="row" style="margin-top:10px;flex-wrap:nowrap"><select id="gouNum" aria-label="號數"></select><div class="seg" id="gouType" style="flex:1"><button data-g="F">F</button><button data-g="P">P</button><button data-g="M">M</button></div></div>
+        <p class="small" style="margin:6px 0 0">F 人物、P 風景、M 海景，依日規號數尺寸。尺寸不合可按「自訂」微調，會帶入目前的公分數。</p></div>
+      <div class="cvOpts" id="paperOpts"><div class="seg" id="paperSeg" style="margin-top:10px"><button data-p="A5">A5</button><button data-p="A4">A4</button><button data-p="A3">A3</button><button data-p="B4">B4</button></div></div>
+      <div class="cvOpts" id="customOpts"><div class="row" style="margin-top:10px;flex-wrap:nowrap"><label class="num">寬<input id="cw" type="number" min="1" max="500" step="0.1" inputmode="decimal">cm</label><label class="num">高<input id="ch" type="number" min="1" max="500" step="0.1" inputmode="decimal">cm</label></div></div>
+      <div class="cvOpts" id="orientOpts"><div class="seg" id="orientSeg" style="margin-top:10px"><button data-o="v">直式</button><button data-o="h">橫式</button></div></div>
+      <div class="cvOpts" id="cropOpts">
+        <div class="lbl" style="margin:12px 0 0">裁切範圍 <b id="csOut">100%</b></div>
+        <input type="range" id="cs" min="30" max="100" step="1" value="100" aria-label="裁切範圍">
+        <p class="small" style="margin:0">上方工具切到「移動框」，拖曳畫面選構圖。儲存時只存框內。</p>
       </div>
-      <div>
-        <div class="lbl">翻轉</div>
-        <div class="seg"><button id="flip" aria-pressed="false">水平翻轉</button></div>
+      <div class="lbl" style="margin:14px 0 8px">格線 <span class="small" style="margin:0" id="cellNote"></span></div>
+      <div class="gridrow">
+        <div class="seg" id="gridOn"><button data-on="0">無</button><button data-on="1">有</button></div>
+        <div class="stepper"><span>欄</span><button data-k="gc" data-d="-1" aria-label="減少欄數">−</button><b id="gcOut">3</b><button data-k="gc" data-d="1" aria-label="增加欄數">+</button></div>
+        <div class="stepper"><span>列</span><button data-k="gr" data-d="-1" aria-label="減少列數">−</button><b id="grOut">3</b><button data-k="gr" data-d="1" aria-label="增加列數">+</button></div>
       </div>
+    </div>
+    <div>
+      <div class="lbl">翻轉</div>
+      <div class="seg"><button id="flip" aria-pressed="false">水平翻轉</button></div>
     </div>
     <div>
       <div class="lbl">調色盤</div>
@@ -179,7 +204,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     </div>
   </aside>
 </div>
-<div class="sheet" id="sheet"><div><img id="outImg" alt="色階圖"><p class="small" style="margin:0 0 12px">長按圖片（手機）或按右鍵即可儲存。</p><button class="btn pri" id="close" style="width:100%">關閉</button></div></div>
+<div class="sheet" id="sheet"><div><img id="outImg" alt="色階圖"><p class="small" style="margin:0 0 12px">長按圖片可「加入照片」；電腦按右鍵另存，或按下載。</p><div class="row"><a class="btn acc" id="dlLink" download="value-study.png">下載檔案</a><button class="btn pri" id="close">關閉</button></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -194,12 +219,55 @@ const PALS=[
   {k:'verd',name:'綠土',ink:[50,58,42],paper:[234,232,214]},
   {k:'sepia',name:'深褐',ink:[44,30,24],paper:[246,236,222]},
   {k:'custom',name:'自訂'}];
-let S={n:3,t:[85,170],auto:true,blur:5,det:8,ang:5,bsize:40,ck:3,cmode:'hue',esrc:'val',view:'val',grid:0,pal:'neutral',edge:'off',flip:false,c1:'#1c2a3a',c2:'#f2ead8',iso:-1};
+let S={n:3,t:[85,170],auto:true,blur:5,det:8,ang:5,bsize:40,ck:3,cmode:'hue',esrc:'val',view:'val',grid:0,gridOn:false,gc:3,gr:3,cvm:'none',gouN:10,gouT:'F',paper:'A4',cw:30,ch:40,orient:'v',pal:'neutral',edge:'off',flip:false,c1:'#1c2a3a',c2:'#f2ead8',iso:-1};
 try{const s=JSON.parse(localStorage.getItem('vs5')||'null');if(s)Object.assign(S,s,{iso:-1})}catch(e){}
+if(S.grid>0&&!S.gridOn){S.gridOn=true;S.gc=S.gr=S.grid;S.grid=0}
+const GOU={0:[18,14,12,10],1:[22.7,15.8,14,12],2:[24,19,16,14],3:[27.3,22,19,16],4:[33.3,24.2,22,19],5:[35,27,24,22],6:[41,31.8,27.3,24.2],8:[45.5,38,33.3,27.3],10:[53,45.5,41,33.3],12:[60.6,50,45.5,41],15:[65.2,53,50,45.5],20:[72.7,60.6,53,50],25:[80.3,65.2,60.6,53],30:[91,72.7,65.2,60.6],40:[100,80.3,72.7,65.2],50:[116.7,91,80.3,72.7]};
+const PAPER={A5:[21,14.8],A4:[29.7,21],A3:[42,29.7],B4:[36.4,25.7]};
+let crop={x:.5,y:.5};
+const fmt=v=>String(Math.round(v*10)/10);
+function canvasCm(){
+  let L;
+  if(S.cvm==='gou'){const g=GOU[S.gouN]||GOU[10];L=[g[0],g[{F:1,P:2,M:3}[S.gouT]||1]]}
+  else if(S.cvm==='paper')L=PAPER[S.paper]||PAPER.A4;
+  else if(S.cvm==='custom'){const w=+S.cw,h=+S.ch;return w>0&&h>0?[w,h]:null}
+  else return null;
+  return S.orient==='h'?[L[0],L[1]]:[L[1],L[0]];
+}
+function cropRect(){
+  const cm=canvasCm();if(!cm||!W)return {x:0,y:0,w:W,h:H};
+  const a=cm[0]/cm[1],sc=(S.cs||100)/100;let w,h;
+  if(W/H>a){h=H;w=H*a}else{w=W;h=W/a}
+  w*=sc;h*=sc;
+  crop.x=Math.min(1-w/2/W,Math.max(w/2/W,crop.x));crop.y=Math.min(1-h/2/H,Math.max(h/2/H,crop.y));
+  return {x:crop.x*W-w/2,y:crop.y*H-h/2,w,h};
+}
+// grid + centimetre labels inside rect r; display=true also dims outside the crop
+function drawOverlays(g,r,display,full){
+  const cm=canvasCm();
+  if(display&&cm){g.save();g.fillStyle='rgba(0,0,0,.62)';g.beginPath();g.rect(0,0,full.w,full.h);g.rect(r.x,r.y,r.w,r.h);g.fill('evenodd');
+    g.strokeStyle='#fff';g.lineWidth=Math.max(1,full.w/600);g.strokeRect(r.x,r.y,r.w,r.h);g.restore()}
+  if(!S.gridOn)return;
+  const lw=Math.max(1,(display?full.w:r.w)/500);
+  g.save();g.strokeStyle='rgba(255,106,26,.95)';g.lineWidth=lw;g.beginPath();
+  for(let k=1;k<S.gc;k++){const x=r.x+r.w*k/S.gc;g.moveTo(x,r.y);g.lineTo(x,r.y+r.h)}
+  for(let k=1;k<S.gr;k++){const y=r.y+r.h*k/S.gr;g.moveTo(r.x,y);g.lineTo(r.x+r.w,y)}
+  g.stroke();
+  if(cm){
+    const px=display?Math.max(1,W/Math.max(1,cv.getBoundingClientRect().width)):1,fs=display?12*px:Math.max(14,Math.min(r.w,r.h)/34),pad=fs*.3;
+    g.font=`600 ${fs}px "Inter Tight",sans-serif`;g.textBaseline='top';
+    const tag=(t,x,y,al)=>{const tw=g.measureText(t).width;let bx=al==='c'?x-tw/2-pad:x;bx=Math.max(r.x,Math.min(r.x+r.w-tw-pad*2,bx));
+      g.fillStyle='rgba(20,20,20,.78)';g.fillRect(bx,y,tw+pad*2,fs+pad*2);g.fillStyle='#fff';g.fillText(t,bx+pad,y+pad)};
+    for(let k=1;k<=S.gc;k++)tag(fmt(cm[0]*k/S.gc)+(k===S.gc?' cm':''),r.x+r.w*k/S.gc,r.y+pad,'c');
+    for(let k=1;k<=S.gr;k++){const y=r.y+r.h*k/S.gr-fs-pad*3;tag(fmt(cm[1]*k/S.gr)+(k===S.gr?' cm':''),r.x+pad,Math.max(r.y+fs+pad*4,y),'l')}
+  }
+  g.restore();
+}
 let tool='pick',W=0,H=0,img=null,src=null,lum=null,LA=null,LB=null,cLv=null,cKey='',cPaths=null,cPKey='',cMeans=[],cOrder=[],hist=null,histR=-1,counts=[],pickPt=null,holding=false;
 let mask=null,maskVer=0,maskCount=0;
 const bCache=new Map(),sCache=new Map();let lvl=null,lvlKey='',paths=null,pathKey='';
 
+function track(p){try{const g=window.goatcounter;if(g&&g.count)g.count({path:p,event:true})}catch(e){}}
 function persist(){try{const {iso,...k}=S;localStorage.setItem('vs5',JSON.stringify(k))}catch(e){}}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
@@ -231,7 +299,7 @@ function load(im){
   LA=new Float32Array(W*H);LB=new Float32Array(W*H);const fl=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
   for(let i=0,j=0;i<lum.length;i++,j+=4){const r=lt[src[j]],g=lt[src[j+1]],b=lt[src[j+2]],Y=.2126*r+.7152*g+.0722*b,L=Y>.008856?116*Math.cbrt(Y)-16:903.3*Y;lum[i]=Math.round(L*2.55);
     const X=(.4124*r+.3576*g+.1805*b)/.95047,Z=(.0193*r+.1192*g+.9505*b)/1.08883,fy=fl(Y);LA[i]=500*(fl(X)-fy);LB[i]=200*(fy-fl(Z))}
-  resetCaches();if(im){S.iso=-1;pickPt=null;hideRead()}draw();
+  resetCaches();if(im){S.iso=-1;pickPt=null;hideRead();crop={x:.5,y:.5}}draw();
 }
 
 function boxPass(a,b,w,h,r){
@@ -410,8 +478,7 @@ function render(vector,withGrid){
   }
   const EP=S.esrc==='color'?CP:P;
   if(edge!=='off'&&EP){ctx.strokeStyle=rgb(edge==='over'&&(view==='val'||view==='color')?acc:ink);ctx.lineWidth=Math.max(1,W/(S.esrc==='color'?420:650));ctx.lineJoin='round';EP.forEach(p=>p&&ctx.stroke(p))}
-  if(withGrid&&S.grid&&!holding){ctx.strokeStyle='rgba(255,106,26,.9)';ctx.lineWidth=Math.max(1,W/500);ctx.beginPath();
-    for(let k=1;k<S.grid;k++){const x=W*k/S.grid,y=H*k/S.grid;ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();}
+  if(withGrid){const r=cropRect();if(holding){const keep=S.gridOn;S.gridOn=false;drawOverlays(ctx,r,true,{w:W,h:H});S.gridOn=keep}else drawOverlays(ctx,r,true,{w:W,h:H})}
 }
 
 let raf=0,vt=0;
@@ -445,7 +512,20 @@ function ui(){
   for(const b of $('nSeg').children)b.setAttribute('aria-pressed',+b.dataset.n===S.n);
   for(const b of $('viewSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.view);
   for(const b of $('edgeSeg').children)b.setAttribute('aria-pressed',b.dataset.e===S.edge);
-  for(const b of $('gridSeg').children)b.setAttribute('aria-pressed',+b.dataset.g===S.grid);
+  const cm=canvasCm(),hasCrop=!!cm;
+  for(const b of $('cvSeg').children)b.setAttribute('aria-pressed',b.dataset.c===S.cvm);
+  for(const b of $('gouType').children)b.setAttribute('aria-pressed',b.dataset.g===S.gouT);
+  for(const b of $('paperSeg').children)b.setAttribute('aria-pressed',b.dataset.p===S.paper);
+  for(const b of $('orientSeg').children)b.setAttribute('aria-pressed',b.dataset.o===S.orient);
+  for(const b of $('gridOn').children)b.setAttribute('aria-pressed',(b.dataset.on==='1')===!!S.gridOn);
+  $('gouNum').value=S.gouN;$('cw').value=S.cw;$('ch').value=S.ch;
+  $('gouOpts').classList.toggle('on',S.cvm==='gou');$('paperOpts').classList.toggle('on',S.cvm==='paper');$('customOpts').classList.toggle('on',S.cvm==='custom');
+  $('orientOpts').classList.toggle('on',S.cvm==='gou'||S.cvm==='paper');$('cropOpts').classList.toggle('on',hasCrop);
+  $('cs').value=S.cs||100;$('csOut').textContent=(S.cs||100)+'%';
+  $('gcOut').textContent=S.gc;$('grOut').textContent=S.gr;
+  $('cvNote').textContent=cm?`${fmt(cm[0])} × ${fmt(cm[1])} cm`:'';
+  $('cellNote').textContent=S.gridOn?(cm?`每格 ${fmt(cm[0]/S.gc)} × ${fmt(cm[1]/S.gr)} cm`:`${S.gc} 欄 × ${S.gr} 列`):'';
+  $('moveBtn').hidden=!hasCrop;if(!hasCrop&&tool==='move')tool='pick';
   for(const b of $('pals').children)b.setAttribute('aria-pressed',b.dataset.k===S.pal);
   for(const b of $('toolSeg').children)b.setAttribute('aria-pressed',b.dataset.t===tool);
   for(const b of $('cmSeg').children)b.setAttribute('aria-pressed',b.dataset.m===S.cmode);
@@ -455,9 +535,9 @@ function ui(){
   $('colOpts').classList.toggle('on',S.view==='color');
   $('flip').setAttribute('aria-pressed',S.flip);$('auto').setAttribute('aria-pressed',S.auto);
   $('custom').classList.toggle('on',S.pal==='custom');
-  $('brushOpts').classList.toggle('on',tool!=='pick');
-  $('stage').classList.toggle('brushing',tool!=='pick');
-  $('hint').textContent=tool==='pick'?'點或拖曳畫面取色，可把照片拖進來':tool==='brush'?'在眼睛、嘴巴等重點處塗抹（橘色區）':'擦掉不需要的重點區';
+  const brushing=tool==='brush'||tool==='erase';$('brushOpts').classList.toggle('on',brushing);
+  $('stage').classList.toggle('brushing',brushing);
+  $('hint').textContent=tool==='move'?'拖曳畫面移動裁切框':tool==='pick'?'點或拖曳畫面取色，可把照片拖進來':tool==='brush'?'在眼睛、嘴巴等重點處塗抹（橘色區）':'擦掉不需要的重點區';
   $('maskNote').textContent=maskCount?`重點區 ${Math.max(1,Math.round(maskCount/(W*H)*100))}% 的畫面`:'尚未標重點區';
   const ramp=$('ramp');ramp.querySelectorAll('.h').forEach(e=>e.remove());
   S.t.forEach((v,i)=>{const h=document.createElement('div');h.className='h';h.style.left=(v/255*100)+'%';h.dataset.i=i;h.tabIndex=0;h.setAttribute('role','slider');h.setAttribute('aria-label','分界 '+(i+1));h.setAttribute('aria-valuenow',v);ramp.appendChild(h)});
@@ -496,11 +576,15 @@ function commitMask(){
 }
 let active=false;
 function ptFrom(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+let mv=null;
 cv.addEventListener('pointerdown',e=>{active=true;cv.setPointerCapture(e.pointerId);const p=ptFrom(e);
-  if(tool==='pick'){pickPt=p;pick(p.x,p.y)}else{last=null;paint(p)}});
-cv.addEventListener('pointermove',e=>{if(!active)return;const p=ptFrom(e);if(p.x<0||p.x>1||p.y<0||p.y>1)return;
+  if(tool==='move'){mv={px:p.x,py:p.y,cx:crop.x,cy:crop.y}}
+  else if(tool==='pick'){pickPt=p;pick(p.x,p.y)}else{last=null;paint(p)}});
+cv.addEventListener('pointermove',e=>{if(!active)return;const p=ptFrom(e);
+  if(tool==='move'&&mv){crop.x=mv.cx+(p.x-mv.px);crop.y=mv.cy+(p.y-mv.py);sliding();draw();return}
+  if(p.x<0||p.x>1||p.y<0||p.y>1)return;
   if(tool==='pick'){pickPt=p;pick(p.x,p.y)}else paint(p)});
-['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(!active)return;active=false;if(tool!=='pick'){last=null;commitMask()}}));
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(!active)return;active=false;if(tool==='move'){mv=null;return}if(tool!=='pick'){last=null;commitMask()}}));
 $('read').addEventListener('click',()=>{pickPt=null;hideRead()});
 
 // controls
@@ -510,12 +594,21 @@ $('det').oninput=e=>{S.det=+e.target.value;persist();draw()};
 $('clearMask').onclick=()=>{octx.clearRect(0,0,W,H);commitMask()};
 $('nSeg').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}">${n}</button>`).join('');
 $('nSeg').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;S.n=n;S.iso=-1;if(S.auto&&hist)autoT();else equal();persist();draw()};
-$('viewSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if((v==='color')!==(S.view==='color'))S.iso=-1;S.view=v;persist();draw()};
+$('viewSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if((v==='color')!==(S.view==='color'))S.iso=-1;S.view=v;if(v==='color')track('view-color');persist();draw()};
 $('ck').oninput=e=>{S.ck=+e.target.value;$('ckOut').textContent=S.ck;S.iso=-1;sliding();persist();draw()};
 $('cmSeg').onclick=e=>{const m=e.target.dataset.m;if(!m)return;S.cmode=m;if(m==='full'&&S.ck<6)S.ck=8;if(m==='hue'&&S.ck>6)S.ck=3;S.iso=-1;persist();draw()};
 $('esrcSeg').onclick=e=>{const v=e.target.dataset.s;if(!v)return;S.esrc=v;if(S.edge==='off')S.edge='over';persist();draw()};
 $('edgeSeg').onclick=e=>{const v=e.target.dataset.e;if(!v)return;S.edge=v;persist();draw()};
-$('gridSeg').onclick=e=>{const g=e.target.dataset.g;if(g==null)return;S.grid=+g;persist();draw()};
+$('gouNum').innerHTML=Object.keys(GOU).map(n=>`<option value="${n}">${n} 號</option>`).join('');
+$('gouNum').onchange=e=>{S.gouN=+e.target.value;persist();draw()};
+$('cvSeg').onclick=e=>{const c=e.target.dataset.c;if(!c)return;const prev=canvasCm();if(c==='custom'&&prev&&S.cvm!=='custom'){S.cw=prev[0];S.ch=prev[1]}S.cvm=c;crop={x:.5,y:.5};if(c!=='none'&&!S.gridOn)S.gridOn=true;persist();draw()};
+$('gouType').onclick=e=>{const g=e.target.dataset.g;if(!g)return;S.gouT=g;persist();draw()};
+$('paperSeg').onclick=e=>{const p=e.target.dataset.p;if(!p)return;S.paper=p;persist();draw()};
+$('orientSeg').onclick=e=>{const o=e.target.dataset.o;if(!o)return;S.orient=o;persist();draw()};
+['cw','ch'].forEach(id=>$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>0&&v<=500){S[id]=v;persist();draw()}}));
+$('cs').oninput=e=>{S.cs=+e.target.value;$('csOut').textContent=S.cs+'%';sliding();persist();draw()};
+$('gridOn').onclick=e=>{const v=e.target.dataset.on;if(v==null)return;S.gridOn=v==='1';persist();draw()};
+document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=Math.max(1,Math.min(20,S[k]+ +b.dataset.d));S.gridOn=true;persist();draw()});
 $('flip').onclick=()=>{S.flip=!S.flip;persist();if(pickPt)pickPt.x=1-pickPt.x;
   const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').drawImage(ov,0,0);octx.clearRect(0,0,W,H);octx.save();octx.translate(W,0);octx.scale(-1,1);octx.drawImage(t,0,0);octx.restore();
   load();commitMask()};
@@ -550,9 +643,9 @@ peek.addEventListener('keyup',()=>{if(holding){holding=false;draw()}});
 
 // files
 const stage=$('stage');
-function readFile(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{load(im);URL.revokeObjectURL(u)};im.src=u}
+function readFile(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{load(im);URL.revokeObjectURL(u);track('load-photo')};im.src=u}
 $('pick').onclick=()=>$('file').click();
-$('shoot').onclick=()=>$('cam').click();
+$('shoot').onclick=()=>{track('camera');$('cam').click()};
 $('file').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
 $('cam').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
 stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('drop')});
@@ -562,11 +655,18 @@ stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('dro
 // save
 let dl=null;
 $('close').onclick=()=>$('sheet').classList.remove('on');
-$('save').onclick=()=>{
-  render(true,S.grid>0);const url=cv.toDataURL('image/png');
-  cv.toBlob(async b=>{render(true,true);
-    if(dl){try{await dl.save({filename:`value-study-${S.n}.png`,data:b});return}catch(e){}}
-    $('outImg').src=url;$('sheet').classList.add('on')},'image/png');
+let dlUrl='';
+$('save').onclick=()=>{track('save-image');
+  render(true,false);const r=cropRect(),k=Math.max(1,Math.min(2,1600/Math.max(r.w,r.h)));
+  const out=document.createElement('canvas');out.width=Math.round(r.w*k);out.height=Math.round(r.h*k);
+  const g=out.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cv,r.x,r.y,r.w,r.h,0,0,out.width,out.height);
+  drawOverlays(g,{x:0,y:0,w:out.width,h:out.height},false);
+  render(true,true);
+  const cm=canvasCm(),name=`value-study-${S.n}${cm?`-${fmt(cm[0])}x${fmt(cm[1])}cm`:''}.png`;
+  out.toBlob(async b=>{
+    if(dl){try{await dl.save({filename:name,data:b});return}catch(e){}}
+    if(dlUrl)URL.revokeObjectURL(dlUrl);dlUrl=URL.createObjectURL(b);
+    $('outImg').src=dlUrl;$('dlLink').href=dlUrl;$('dlLink').download=name;$('sheet').classList.add('on')},'image/png');
 };
 try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 

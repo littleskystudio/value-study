@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .app{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:100vh;align-items:start}
 .stage{background:var(--stage);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:clamp(12px,3vw,32px);position:sticky;top:0;height:100vh;height:100dvh;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
 .wrap{position:relative;line-height:0;max-width:100%}
-.stage canvas{display:block;max-width:100%;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);width:auto;height:auto}
+.stage canvas{display:block;max-width:100%;max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px);width:auto;height:auto}
 #cv{box-shadow:0 10px 30px rgba(0,0,0,.22);background:#fff;cursor:crosshair}
 #ov{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none;opacity:.42;pointer-events:none;display:none}
 .brushing #ov{display:block}
@@ -28,8 +28,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .read i{width:34px;height:34px;border-radius:6px;border:1px solid rgba(255,255,255,.4);flex:none}
 .read b{font:600 18px "Inter Tight",sans-serif}
 .hint{font-size:13px;color:var(--mute);line-height:1.3;text-align:center}
-.peek{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(20,20,20,.82);color:#fff;font:500 14px/1 "Noto Sans TC",sans-serif;cursor:pointer;touch-action:none;box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.savebtn{right:auto;left:10px;background:var(--acc);color:#1b1b1b}
+.bar{display:flex;align-items:center;gap:8px;width:100%}
+.bar .hint{flex:1}
+.peek{flex:none;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:var(--ink);color:var(--panel);font:500 13px/1 "Noto Sans TC",sans-serif;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.savebtn{background:var(--acc);color:#1b1b1b}
 .peek:active{background:var(--acc);color:#1b1b1b}
 .drop{outline:3px dashed var(--acc);outline-offset:-10px}
 aside{background:var(--panel);padding:20px 20px 28px;display:flex;flex-direction:column;gap:20px;border-left:1px solid var(--line)}
@@ -103,9 +105,9 @@ select{min-height:44px;border:1px solid var(--line);border-radius:10px;backgroun
 <body>
 <div class="app">
   <div class="stage" id="stage">
-    <div class="wrap" id="wrap"><canvas id="cv" aria-label="明暗色階預覽"></canvas><canvas id="ov" aria-hidden="true"></canvas><div class="ring" id="ring"></div><button class="peek" id="peek">按住看原圖</button><button class="peek savebtn" id="save2" aria-label="儲存圖片">⬇ 儲存</button></div>
+    <div class="wrap" id="wrap"><canvas id="cv" aria-label="明暗色階預覽"></canvas><canvas id="ov" aria-hidden="true"></canvas><div class="ring" id="ring"></div></div>
     <div class="read" id="read" title="點一下關閉"><i id="rSw"></i><div><b id="rVal"></b><div id="rTxt"></div></div></div>
-    <div class="hint" id="hint">點或拖曳畫面取色，可把照片拖進來</div>
+    <div class="bar"><button class="peek savebtn" id="save2" aria-label="儲存圖片">⬇ 儲存</button><div class="hint" id="hint">點或拖曳畫面取色，可把照片拖進來</div><button class="peek" id="peek">按住看原圖</button></div>
   </div>
   <aside>
     <div>
@@ -151,8 +153,8 @@ select{min-height:44px;border:1px solid var(--line);border-radius:10px;backgroun
       <input type="range" id="blur" min="0" max="12" step="1" value="5" aria-label="簡化程度">
     </div>
     <div>
-      <div class="lbl">稜角 <b id="aOut">5</b></div>
-      <input type="range" id="ang" min="0" max="10" step="1" value="5" aria-label="稜角">
+      <div class="lbl">稜角 <b id="aOut">2</b></div>
+      <input type="range" id="ang" min="0" max="10" step="1" value="2" aria-label="稜角">
       <p class="small" style="margin:0">0 是貼著照片的圓滑邊，越高切面越大、越像多邊形。</p>
     </div>
     <div>
@@ -220,7 +222,7 @@ const PALS=[
   {k:'verd',name:'綠土',ink:[50,58,42],paper:[234,232,214]},
   {k:'sepia',name:'深褐',ink:[44,30,24],paper:[246,236,222]},
   {k:'custom',name:'自訂'}];
-let S={n:3,t:[85,170],auto:true,blur:5,det:8,ang:5,bsize:40,ck:3,cmode:'hue',esrc:'val',view:'val',grid:0,gridOn:false,gc:3,gr:3,cvm:'none',gouN:10,gouT:'F',paper:'A4',cw:30,ch:40,orient:'v',pal:'neutral',edge:'off',flip:false,c1:'#1c2a3a',c2:'#f2ead8',iso:-1};
+let S={n:3,t:[85,170],auto:true,blur:5,det:8,ang:2,bsize:40,ck:3,cmode:'hue',esrc:'val',view:'val',grid:0,gridOn:false,gc:3,gr:3,cvm:'none',gouN:10,gouT:'F',paper:'A4',cw:30,ch:40,orient:'v',pal:'neutral',edge:'off',flip:false,c1:'#1c2a3a',c2:'#f2ead8',iso:-1};
 try{const s=JSON.parse(localStorage.getItem('vs5')||'null');if(s)Object.assign(S,s,{iso:-1})}catch(e){}
 if(S.grid>0&&!S.gridOn){S.gridOn=true;S.gc=S.gr=S.grid;S.grid=0}
 const GOU={0:[18,14,12,10],1:[22.7,15.8,14,12],2:[24,19,16,14],3:[27.3,22,19,16],4:[33.3,24.2,22,19],5:[35,27,24,22],6:[41,31.8,27.3,24.2],8:[45.5,38,33.3,27.3],10:[53,45.5,41,33.3],12:[60.6,50,45.5,41],15:[65.2,53,50,45.5],20:[72.7,60.6,53,50],25:[80.3,65.2,60.6,53],30:[91,72.7,65.2,60.6],40:[100,80.3,72.7,65.2],50:[116.7,91,80.3,72.7]};
